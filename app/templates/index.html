@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevUpdate AI – Developer Release Digest</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="site-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-container">
+                <div class="brand">
+                    <span class="brand-badge">DevUpdate AI</span>
+                    <span class="brand-sub">Developer Release Digest</span>
+                </div>
+                <nav class="nav">
+                    <button class="nav-link active" data-tab="tab-dashboard">Dashboard</button>
+                    <button class="nav-link" data-tab="tab-releases">Release Monitor</button>
+                    <button class="nav-link" data-tab="tab-digest">AI Digest</button>
+                    <button class="nav-link" data-tab="tab-memory">Team Memory</button>
+                    <button class="nav-link" data-tab="tab-eval">Evaluation</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Service Status Bar -->
+        <div class="status-bar">
+            <div class="status-bar-container">
+                <div class="status-item">
+                    <span class="status-label">Firecrawl:</span>
+                    <span class="status-val" id="status-firecrawl">Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">LLM:</span>
+                    <span class="status-val" id="status-llm">Checking...</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Memory:</span>
+                    <span class="status-val" id="status-memory">Checking...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Body -->
+        <main class="content-container">
+            <!-- Global Alert Container -->
+            <div id="global-alert" class="alert hidden"></div>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section class="tab-pane active" id="tab-dashboard">
+                <div class="page-header">
+                    <div>
+                        <h2>Developer Release Dashboard</h2>
+                        <p class="text-secondary">Track official software release updates, breaking changes, and developer digests.</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-outline" id="btn-dash-fetch">Fetch Latest Updates</button>
+                        <button class="btn btn-primary" id="btn-dash-digest">Generate AI Digest</button>
+                    </div>
+                </div>
+
+                <!-- Real Metrics Row -->
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <span class="metric-title">Total Releases Collected</span>
+                        <span class="metric-number" id="dash-total-releases">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">High-Priority Releases</span>
+                        <span class="metric-number" id="dash-high-priority">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Security Updates Identified</span>
+                        <span class="metric-number" id="dash-security-count">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Breaking Changes Identified</span>
+                        <span class="metric-number" id="dash-breaking-count">0</span>
+                    </div>
+                </div>
+
+                <!-- Recent Releases Section -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Recent Releases</h3>
+                        <button class="btn btn-sm btn-outline" id="btn-view-all-releases">View All in Monitor →</button>
+                    </div>
+                    <div id="dash-recent-list">
+                        <div class="empty-state">Loading releases...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: RELEASE MONITOR -->
+            <section class="tab-pane" id="tab-releases">
+                <div class="page-header">
+                    <div>
+                        <h2>Release Monitor</h2>
+                        <p class="text-secondary">Official software releases collected from verified repositories.</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="btn-monitor-fetch">Fetch Latest Updates</button>
+                    </div>
+                </div>
+
+                <!-- Filter & Search Strip -->
+                <div class="filter-strip">
+                    <input type="text" id="release-search" class="input-search" placeholder="Search by software name, version, or keyword...">
+                    <div class="filter-options">
+                        <button class="filter-pill active" data-filter="all">All</button>
+                        <button class="filter-pill" data-filter="unreviewed">Unreviewed</button>
+                        <button class="filter-pill" data-filter="reviewed">Reviewed</button>
+                        <button class="filter-pill" data-filter="security">Security Updates</button>
+                        <button class="filter-pill" data-filter="breaking">Breaking Changes</button>
+                    </div>
+                </div>
+
+                <!-- Releases Table/List -->
+                <div class="panel">
+                    <div id="releases-container">
+                        <div class="empty-state">Loading releases...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: AI DIGEST -->
+            <section class="tab-pane" id="tab-digest">
+                <div class="page-header">
+                    <div>
+                        <h2>AI Developer Release Digest</h2>
+                        <p class="text-secondary">Synthesized release intelligence grounded in actual collected release notes.</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="btn-generate-digest">Generate AI Digest</button>
+                        <button class="btn btn-outline" id="btn-copy-digest" disabled>Copy Digest</button>
+                        <button class="btn btn-outline" id="btn-download-digest" disabled>Download Digest (.md)</button>
+                    </div>
+                </div>
+
+                <div id="digest-result-container">
+                    <div class="empty-state" id="digest-placeholder">
+                        No digest generated yet. Click "Generate AI Digest" to analyze collected releases.
+                    </div>
+                </div>
+
+                <!-- Digest Evaluation Box (shown after digest is generated) -->
+                <div class="panel mt-4 hidden" id="digest-eval-box">
+                    <div class="panel-header">
+                        <h4>Evaluate this AI Digest</h4>
+                        <span class="text-secondary text-sm">Help measure actual accuracy, relevance, clarity, and usefulness.</span>
+                    </div>
+                    <form id="form-evaluate-digest" class="form-row">
+                        <div class="form-field">
+                            <label>Accuracy (1-5)</label>
+                            <input type="number" id="eval-accuracy" min="1" max="5" value="5" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Relevance (1-5)</label>
+                            <input type="number" id="eval-relevance" min="1" max="5" value="5" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Clarity (1-5)</label>
+                            <input type="number" id="eval-clarity" min="1" max="5" value="5" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Usefulness (1-5)</label>
+                            <input type="number" id="eval-usefulness" min="1" max="5" value="5" required>
+                        </div>
+                        <div class="form-field flex-2">
+                            <label>Comments (Optional)</label>
+                            <input type="text" id="eval-comments" placeholder="Factual observation or suggestion...">
+                        </div>
+                        <div class="form-field self-end">
+                            <button type="submit" class="btn btn-sm btn-primary">Submit Rating</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 4: TEAM MEMORY -->
+            <section class="tab-pane" id="tab-memory">
+                <div class="page-header">
+                    <div>
+                        <h2>Team Memory</h2>
+                        <p class="text-secondary">Historical engineering context, tech stack, and development preferences.</p>
+                    </div>
+                    <div class="status-pill-badge" id="memory-active-status">Local SQLite Memory</div>
+                </div>
+
+                <div class="grid-2col">
+                    <!-- Left: Stored Memories -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Stored Context Items</h3>
+                        </div>
+                        <div id="memory-items-list">
+                            <div class="empty-state">Loading team memory...</div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Add Memory Form -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Add Context Item</h3>
+                        </div>
+                        <form id="form-add-memory" class="form-vertical">
+                            <div class="form-field">
+                                <label for="mem-category">Category</label>
+                                <select id="mem-category">
+                                    <option value="tech_stack">Team Technology Stack</option>
+                                    <option value="project_context">Project Context</option>
+                                    <option value="preference">Development Preference</option>
+                                    <option value="reviewed_update">Important Past Update</option>
+                                </select>
+                            </div>
+                            <div class="form-field">
+                                <label for="mem-key">Identifier Key</label>
+                                <input type="text" id="mem-key" placeholder="e.g. backend_framework, database" required>
+                            </div>
+                            <div class="form-field">
+                                <label for="mem-value">Details / Value</label>
+                                <textarea id="mem-value" rows="4" placeholder="e.g. Python 3.12, FastAPI, PostgreSQL, Docker." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save to Memory</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: EVALUATION -->
+            <section class="tab-pane" id="tab-eval">
+                <div class="page-header">
+                    <div>
+                        <h2>System Evaluation & Verification</h2>
+                        <p class="text-secondary">Real verifiable metrics measured from SQLite database operations.</p>
+                    </div>
+                </div>
+
+                <div class="metric-grid">
+                    <div class="metric-card">
+                        <span class="metric-title">Collected Releases</span>
+                        <span class="metric-number" id="eval-total-collected">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Analyzed Releases</span>
+                        <span class="metric-number" id="eval-total-analyzed">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Digests Generated</span>
+                        <span class="metric-number" id="eval-digests-generated">0</span>
+                    </div>
+                    <div class="metric-card">
+                        <span class="metric-title">Avg Generation Time</span>
+                        <span class="metric-number" id="eval-avg-time">N/A</span>
+                    </div>
+                </div>
+
+                <div class="panel mt-4">
+                    <div class="panel-header">
+                        <h3>User Evaluation Ratings</h3>
+                        <span class="text-secondary text-sm">Aggregated from verified user review submissions.</span>
+                    </div>
+                    <div id="eval-ratings-container">
+                        <div class="empty-state">No evaluation feedback submitted yet.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>DevUpdate AI – Developer Release Digest | Verifiable Software Releases & LLM Digest Generation</p>
+        </footer>
+    </div>
+
+    <!-- Release Detail Modal -->
+    <div class="modal-backdrop" id="modal-release-detail">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Release Details</h3>
+                <button class="modal-close" id="btn-close-modal">✕</button>
+            </div>
+            <div class="modal-body" id="modal-body-content"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js?v=3"></script>
+</body>
+</html>

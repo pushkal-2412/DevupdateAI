@@ -1,0 +1,33 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite databases
+*.db
+*.sqlite3
+data/*.db
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Pytest / Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Colab / Jupyter
+.ipynb_checkpoints
+
+# OS generated
+.DS_Store
+Thumbs.db
+cloudflared
+
+# Bundles & Exports
+*.zip
+
